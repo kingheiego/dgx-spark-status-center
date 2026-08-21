@@ -1,0 +1,31 @@
+{
+  "name": "dgx-spark-status-center",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Passive-first unified resource and model monitoring for NVIDIA DGX Spark.",
+  "type": "module",
+  "engines": {
+    "node": ">=20.12"
+  },
+  "scripts": {
+    "start": "node server/index.mjs",
+    "dev": "GB10_FIXTURE=1 GB10_PORT=8787 node --watch server/index.mjs",
+    "fixture": "GB10_FIXTURE=1 GB10_PORT=8787 node server/index.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "check": "node --check server/index.mjs && node --check server/collector.mjs && node --check server/models.mjs && node --check public/app.js",
+    "audit:readonly": "node scripts/audit-readonly.mjs",
+    "verify": "npm run check && npm test && npm run audit:readonly"
+  },
+  "keywords": [
+    "dgx-spark",
+    "gb10",
+    "monitoring",
+    "headless",
+    "tailscale",
+    "private-dashboard",
+    "passive-monitoring",
+    "unified-memory",
+    "llm-observability"
+  ],
+  "license": "MIT"
+}

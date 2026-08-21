@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=DGX Spark 狀態中心
+Comment=Open the local DGX Spark dashboard in kiosk mode
+Exec=/opt/gb10-observatory/scripts/open-kiosk.sh
+Terminal=false
+X-GNOME-Autostart-enabled=true

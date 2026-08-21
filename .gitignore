@@ -1,0 +1,8 @@
+config.json
+data/*.jsonl
+data/*.tmp
+data/history/
+screenshots/
+.DS_Store
+npm-debug.log*
+*.local

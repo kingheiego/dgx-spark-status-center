@@ -1,0 +1,68 @@
+{
+  "host": {
+    "displayName": "DGX Spark",
+    "unifiedMemory": true,
+    "expectedMemoryGiB": 128
+  },
+  "collector": {
+    "intervalMs": 2000,
+    "commandTimeoutMs": 2500,
+    "historyIntervalSeconds": 10,
+    "historyRetentionDays": 30,
+    "activeMetrics": true
+  },
+  "thresholds": {
+    "temperatureWarningC": 85,
+    "temperatureCriticalC": 92,
+    "availableMemoryWarningGiB": 16,
+    "availableMemoryCriticalGiB": 8,
+    "swapWarningGiB": 2,
+    "memoryPressureWarning": 0.2
+  },
+  "routes": [
+    {
+      "id": "qwen-vllm",
+      "label": "Qwen3 32B",
+      "engine": "vllm",
+      "backendPorts": [8000],
+      "modelPatterns": ["Qwen3-32B", "qwen3-32b-awq"],
+      "accent": "white",
+      "metrics": {
+        "url": "http://127.0.0.1:8000/metrics",
+        "format": "prometheus"
+      }
+    },
+    {
+      "id": "llama-main",
+      "label": "Local GGUF",
+      "engine": "llama.cpp",
+      "backendPorts": [8080],
+      "modelPatterns": ["local-model", "example.gguf"],
+      "accent": "white",
+      "metrics": {
+        "url": "http://127.0.0.1:8080/slots",
+        "format": "llama-slots"
+      }
+    },
+    {
+      "id": "sglang-main",
+      "label": "SGLang model",
+      "engine": "sglang",
+      "backendPorts": [30000],
+      "modelPatterns": ["sglang-model"],
+      "accent": "white",
+      "metrics": {
+        "url": "http://127.0.0.1:30000/metrics",
+        "format": "prometheus"
+      }
+    },
+    {
+      "id": "ollama-main",
+      "label": "Ollama model",
+      "engine": "ollama",
+      "backendPorts": [11434],
+      "modelPatterns": ["ollama"],
+      "accent": "white"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "host": {
+    "displayName": "DGX Spark",
+    "unifiedMemory": true,
+    "expectedMemoryGiB": 128
+  },
+  "collector": {
+    "intervalMs": 2000,
+    "commandTimeoutMs": 2500,
+    "historyIntervalSeconds": 10,
+    "historyRetentionDays": 30,
+    "activeMetrics": false
+  },
+  "thresholds": {
+    "temperatureWarningC": 85,
+    "temperatureCriticalC": 92,
+    "availableMemoryWarningGiB": 16,
+    "availableMemoryCriticalGiB": 8,
+    "swapWarningGiB": 2,
+    "memoryPressureWarning": 0.2
+  },
+  "routes": []
+}

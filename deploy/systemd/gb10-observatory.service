@@ -1,0 +1,31 @@
+[Unit]
+Description=DGX Spark Status Center read-only dashboard
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/gb10-observatory
+ExecStart=/usr/bin/node /opt/gb10-observatory/server/index.mjs
+Environment=NODE_ENV=production
+Environment=GB10_BIND=127.0.0.1
+Environment=GB10_PORT=8787
+Environment=GB10_CONFIG=/etc/gb10-observatory/config.json
+Environment=GB10_DATA_ROOT=/var/lib/gb10-observatory
+Restart=on-failure
+RestartSec=3
+DynamicUser=true
+StateDirectory=gb10-observatory
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=false
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+
+[Install]
+WantedBy=multi-user.target

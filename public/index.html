@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="zh-Hant" data-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="dark light">
+    <meta name="theme-color" content="#000000">
+    <meta name="description" content="DGX Spark 狀態中心集中呈現統一記憶體、溫度、模型駐留、請求佇列與系統警示。">
+    <title>DGX Spark 狀態中心｜統一資源與模型監察平台</title>
+    <link rel="stylesheet" href="/styles.css?v=20260821-6">
+  </head>
+  <body>
+    <a class="skip-link" href="#dashboard">跳至監察面板</a>
+    <div class="ambient ambient-a" aria-hidden="true"></div>
+    <div class="ambient ambient-b" aria-hidden="true"></div>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="DGX Spark 狀態中心首頁">
+        <span class="brand-copy">
+          <strong>DGX Spark 狀態中心</strong>
+          <small data-i18n="brandTagline">統一資源與模型監察平台</small>
+        </span>
+      </a>
+      <div class="topbar-status" aria-live="polite">
+        <span class="connection-dot" id="connectionDot"></span>
+        <span id="connectionLabel">連線中</span>
+        <span class="topbar-separator" aria-hidden="true"></span>
+        <span id="lastUpdated">—</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="quiet-button" id="languageButton" type="button" aria-label="Switch to English">EN</button>
+        <button class="quiet-button" id="themeButton" type="button" aria-label="切換至白色模式">白</button>
+        <button class="quiet-button" id="refreshButton" type="button" aria-label="重新整理頁面" title="重新整理頁面">↻</button>
+        <button class="quiet-button" id="fullscreenButton" type="button" aria-label="Enter fullscreen">↗</button>
+      </div>
+    </header>
+
+    <main id="dashboard" class="shell">
+      <section class="masthead" aria-labelledby="pageTitle">
+        <div>
+          <p class="eyebrow" data-i18n="eyebrow">即時監察 · 唯讀安全 · 零干擾</p>
+          <h1 id="pageTitle" data-i18n="title">全面掌握 DGX Spark 的運行狀態</h1>
+          <p class="lede" data-i18n="lede">集中監察記憶體、溫度、模型、佇列與警示，不會喚醒閒置模型。</p>
+        </div>
+        <div class="health-lockup" id="healthLockup">
+          <span class="health-orbit" aria-hidden="true"><span></span></span>
+          <div>
+            <small data-i18n="systemState">系統狀態</small>
+            <strong id="healthLabel">正在啟動</strong>
+            <span id="hostLabel">DGX Spark</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="alert-rail is-hidden" id="alertRail" aria-live="polite"></section>
+
+      <section class="dashboard-grid" aria-label="即時系統概覽">
+        <article class="panel-shell panel-memory">
+          <div class="panel-core">
+            <div class="panel-heading">
+              <div>
+                <span class="section-index">01</span>
+                <h2 data-i18n="unifiedMemory">統一記憶體</h2>
+              </div>
+              <span class="tag" data-i18n="onePool">單一實體資源池</span>
+            </div>
+            <div class="memory-layout">
+              <div class="metric-ring" id="memoryRing" style="--value: 0">
+                <div class="ring-center">
+                  <strong id="memoryPercent">—</strong>
+                  <span data-i18n="used">已使用</span>
+                </div>
+              </div>
+              <div class="memory-primary">
+                <strong id="memoryUsed">—</strong>
+                <span id="memoryTotal">共 —</span>
+                <p data-i18n="memoryTruth">GPU 記憶體分配與系統記憶體來自同一資源池，本平台不會重複計算。</p>
+              </div>
+            </div>
+            <div class="metric-strip metric-strip-four">
+              <div><span data-i18n="available">可用</span><strong id="memoryAvailable">—</strong></div>
+              <div><span data-i18n="cache">快取</span><strong id="memoryCache">—</strong></div>
+              <div><span data-i18n="swap">交換空間</span><strong id="memorySwap">—</strong></div>
+              <div><span data-i18n="pressure">記憶體壓力 · 10 秒</span><strong id="memoryPressure">—</strong></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel-shell panel-model">
+          <div class="panel-core">
+            <div class="panel-heading">
+              <div>
+                <span class="section-index">02</span>
+                <h2 data-i18n="activeRuntime">目前模型服務</h2>
+              </div>
+              <span class="status-pill" id="modelStatus">待命</span>
+            </div>
+            <div id="activeModel" class="active-model empty-state">
+              <span class="model-monogram" aria-hidden="true">∅</span>
+              <h3 data-i18n="noModel">目前沒有大型模型駐留</h3>
+              <p data-i18n="passivePromise">閒置模型服務不會受到查詢。</p>
+            </div>
+            <div class="model-stats" id="modelStats" hidden>
+              <div><span data-i18n="engine">引擎</span><strong id="modelEngine">—</strong></div>
+              <div><span data-i18n="allocation">GPU 記憶體分配</span><strong id="modelAllocation">—</strong></div>
+              <div><span data-i18n="context">上下文長度</span><strong id="modelContext">—</strong></div>
+              <div><span data-i18n="capacity">並行容量</span><strong id="modelCapacity">—</strong></div>
+              <div><span data-i18n="running">執行中</span><strong id="modelRunning">—</strong></div>
+              <div><span data-i18n="queued">排隊中</span><strong id="modelQueued">—</strong></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel-shell panel-gpu">
+          <div class="panel-core">
+            <div class="panel-heading">
+              <div>
+                <span class="section-index">03</span>
+                <h2 data-i18n="thermalPower">溫度與電力</h2>
+              </div>
+              <span class="tag" id="gpuName">NVIDIA GB10</span>
+            </div>
+            <div class="thermal-hero">
+              <div>
+                <strong id="gpuTemperature">—</strong>
+                <span data-i18n="gpuTemperature">GPU 溫度</span>
+              </div>
+              <div class="heat-scale" aria-hidden="true"><span id="heatScaleFill"></span></div>
+            </div>
+            <div class="metric-strip metric-strip-three">
+              <div><span data-i18n="gpuLoad">GPU 使用率</span><strong id="gpuLoad">—</strong></div>
+              <div><span data-i18n="power">功耗</span><strong id="gpuPower">—</strong></div>
+              <div><span data-i18n="clock">SM 時脈</span><strong id="gpuClock">—</strong></div>
+            </div>
+            <div class="sensor-list" id="sensorList"></div>
+          </div>
+        </article>
+
+        <article class="panel-shell panel-routes">
+          <div class="panel-core">
+            <div class="panel-heading panel-heading-wide">
+              <div>
+                <span class="section-index">04</span>
+                <h2 data-i18n="routeBoard">模型服務狀態</h2>
+              </div>
+              <div class="route-summary">
+                <strong id="activeRouteCount">0</strong>
+                <span data-i18n="activeOf">個運行中／共</span>
+                <strong id="routeCount">0</strong>
+              </div>
+            </div>
+            <div class="route-board" id="routeBoard"></div>
+            <p class="panel-note" data-i18n="routeNote">待命服務只根據系統程序及監聽連接埠判定，平台不會主動查詢。</p>
+          </div>
+        </article>
+
+        <article class="panel-shell panel-trends">
+          <div class="panel-core">
+            <div class="panel-heading panel-heading-wide">
+              <div>
+                <span class="section-index">05</span>
+                <h2 data-i18n="resourceTrace">資源趨勢</h2>
+              </div>
+              <div class="legend" aria-label="圖表圖例">
+                <span><i class="legend-memory"></i><b data-i18n="memory">記憶體</b></span>
+                <span><i class="legend-gpu"></i><b data-i18n="gpu">GPU</b></span>
+                <span><i class="legend-temperature"></i><b data-i18n="temperature">溫度</b></span>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <svg id="historyChart" class="history-chart" viewBox="0 0 900 240" preserveAspectRatio="none" role="img" aria-label="最近的記憶體、GPU 與溫度趨勢">
+                <defs>
+                  <linearGradient id="memoryArea" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.24"></stop>
+                    <stop offset="100%" stop-color="var(--accent)" stop-opacity="0"></stop>
+                  </linearGradient>
+                </defs>
+                <g class="chart-grid" aria-hidden="true">
+                  <line x1="0" y1="40" x2="900" y2="40"></line>
+                  <line x1="0" y1="100" x2="900" y2="100"></line>
+                  <line x1="0" y1="160" x2="900" y2="160"></line>
+                  <line x1="0" y1="220" x2="900" y2="220"></line>
+                </g>
+                <path id="memoryAreaPath" class="chart-area" d=""></path>
+                <polyline id="memoryLine" class="chart-line chart-line-memory" points=""></polyline>
+                <polyline id="gpuLine" class="chart-line chart-line-gpu" points=""></polyline>
+                <polyline id="temperatureLine" class="chart-line chart-line-temperature" points=""></polyline>
+              </svg>
+              <div class="chart-empty" id="chartEmpty" data-i18n="collectingHistory">正在累積歷史資料…</div>
+            </div>
+            <div class="chart-footer">
+              <span id="chartStart">—</span>
+              <span data-i18n="lastHour">最近一小時 · 保留 30 日</span>
+              <span id="chartEnd">現在</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel-shell panel-processes">
+          <div class="panel-core">
+            <div class="panel-heading">
+              <div>
+                <span class="section-index">06</span>
+                <h2 data-i18n="memoryOwners">記憶體主要佔用者</h2>
+              </div>
+              <span class="tag" data-i18n="rssView">實體記憶體用量</span>
+            </div>
+            <div class="process-list" id="processList"></div>
+          </div>
+        </article>
+
+        <article class="panel-shell panel-events">
+          <div class="panel-core">
+            <div class="panel-heading">
+              <div>
+                <span class="section-index">07</span>
+                <h2 data-i18n="events">系統事件</h2>
+              </div>
+              <span class="tag" data-i18n="latestFirst">最新事件優先</span>
+            </div>
+            <div class="event-list" id="eventList"></div>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>DGX Spark 狀態中心 · MIT</span>
+      <span data-i18n="footerSafety">不控制模型、不查詢閒置服務、不重複計算統一記憶體。</span>
+    </footer>
+
+    <script type="module" src="/app.js?v=20260821-6"></script>
+  </body>
+</html>

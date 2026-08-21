@@ -1,0 +1,6 @@
+.git
+data
+screenshots
+node_modules
+npm-debug.log
+config.json
